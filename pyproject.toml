@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "bcrypt>=5.0.0",
     "fastapi[standard]>=0.165.0",
     "greenlet>=3.5.6",
+    "passlib>=1.9.5",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "python-dotenv>=1.2.4",

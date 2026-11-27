@@ -1,0 +1,23 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, Field, EmailStr
+
+
+class User(BaseModel):
+    uid: UUID
+    username: str
+    email: str
+    first_name: str
+    last_name: str
+    is_verified: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class UserCreateModel(BaseModel):
+    username: str | None = Field(default=None, max_length=20)
+    email: EmailStr = Field(max_length=50)
+    first_name: str | None = Field(default=None, max_length=50)
+    last_name: str | None = Field(default=None, max_length=50)
+    password: str = Field(min_length=6)

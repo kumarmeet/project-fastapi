@@ -66,3 +66,17 @@ Thumbs.db
 
 # uv
 .uv/
+
+# Alembic
+# Keep alembic.ini tracked
+# Keep migrations/env.py tracked
+# Keep migrations/script.py.mako tracked
+# Keep migrations/versions/ tracked
+
+# Ignore Python cache inside migrations
+migrations/__pycache__/
+migrations/**/__pycache__/
+*.py[cod]
+
+# Ignore local Alembic configuration overrides (if any)
+alembic.ini
