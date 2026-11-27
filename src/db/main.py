@@ -35,4 +35,9 @@ async def init_db():
 # FastAPI database dependency
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
     async with SessionLocal() as session:
-        yield session
+        try:
+            yield session
+            await session.commit()  # Commit only if the request succeeded completely
+        except Exception:
+            await session.rollback()  # Roll back everything if ANY error happened
+            raise

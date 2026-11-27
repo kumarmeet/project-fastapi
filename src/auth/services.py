@@ -35,7 +35,7 @@ class UserService:
         new_user.username = self.extract_user_name(user_data.email)
 
         session.add(new_user)
-        await session.commit()
-        await session.refresh(new_user)
+        await session.flush()  # Sends INSERT to DB, keeps transaction open
+        await session.refresh(new_user)  # Refreshes generated attributes (uid, created_at)
 
         return new_user

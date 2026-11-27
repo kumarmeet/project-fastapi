@@ -6,6 +6,10 @@ class Settings(BaseSettings):
     PROJECT_NAME: str
     DESCRIPTION: str
     VERSION: str
+    SECRET_KEY: str
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
+    REFRESH_EXPIRY_DAYS: int
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -24,7 +24,7 @@ class BookService:
         new_book = Book(**book_dict)
 
         session.add(new_book)
-        await session.commit()
+        await session.flush()  # Changed from commit() to flush()
         await session.refresh(new_book)
 
         return new_book
@@ -45,7 +45,7 @@ class BookService:
         for key, value in update_book.items():
             setattr(book_to_update, key, value)
 
-        await session.commit()
+        await session.flush()  # Changed from commit() to flush()
         await session.refresh(book_to_update)
 
         return book_to_update
@@ -57,6 +57,6 @@ class BookService:
             return None
 
         await session.delete(book_to_delete)
-        await session.commit()
+        await session.flush()  # Changed from commit() to flush()
 
         return True
