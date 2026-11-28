@@ -19,6 +19,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
     "redis>=8.2.0",
+    "secure>=2.0.2",
     "sqlmodel>=0.0.50",
     "uvicorn>=0.54.0",
 ]

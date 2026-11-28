@@ -1,12 +1,15 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from secure import Secure
+from secure.middleware import SecureASGIMiddleware
 from fastapi.responses import JSONResponse
 
 from auth.routes import auth_router
 from books.routes import book_router
 from config import Config
-from db.main import init_db
+# from db.main import init_db
 from db.redis import token_blocklist
 from reviews.routes import review_router
 
@@ -38,6 +41,30 @@ app = FastAPI(
     version=Config.VERSION,
     lifespan=lifespan,
 )
+
+secure_headers = Secure.with_default_headers()
+app.add_middleware(SecureASGIMiddleware, secure=secure_headers)
+
+allow_origins = Config.ALLOW_ORIGINS.split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allow_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.middleware("http")
+async def logging_middleware(request: Request, call_next):
+    print(f"Request: {type(request).__name__}: {request.method} {request.url}")
+    response = await call_next(request)
+
+    # Set your custom X-Powered-By header
+    response.headers["X-Powered-By"] = "Bookly API"
+    return response
+
 
 register_error_handlers(app)
 
