@@ -8,6 +8,7 @@ from books.routes import book_router
 from config import Config
 from db.main import init_db
 from db.redis import token_blocklist
+from reviews.routes import review_router
 
 
 @asynccontextmanager
@@ -53,3 +54,4 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.include_router(auth_router, prefix=f"/api/{Config.VERSION}/auth", tags=["auth"])
 app.include_router(book_router, prefix=f"/api/{Config.VERSION}/books", tags=["books"])
+app.include_router(review_router, prefix=f"/api/{Config.VERSION}/reviews", tags=["reviews"])

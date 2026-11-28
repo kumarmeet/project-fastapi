@@ -1,10 +1,8 @@
-from datetime import datetime
-
 from sqlmodel import select
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from auth.models import User
+from db.models import User
 from auth.schemas import UserCreateModel
 from auth.utils import generate_password
 

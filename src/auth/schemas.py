@@ -4,7 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, EmailStr
 
-from books.schemas import Book
+from books.schemas import Book, BookDetailModel
+from reviews.schemas import Review
 
 
 class User(BaseModel):
@@ -17,7 +18,10 @@ class User(BaseModel):
     role: str
     created_at: datetime
     updated_at: datetime
-    books: List[Book]
+
+
+class UserBookModel(User):
+    books: List[BookDetailModel]
 
 
 class UserCreateModel(BaseModel):

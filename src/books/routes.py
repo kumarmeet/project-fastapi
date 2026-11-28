@@ -5,7 +5,7 @@ from fastapi import APIRouter, status, HTTPException, Depends
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from auth.dependencies import AccessTokenBearer, RoleChecker
-from books.schemas import BookCreateModel, BookUpdateModel, Book
+from books.schemas import BookCreateModel, BookUpdateModel, Book, BookDetailModel
 from books.services import BookService
 from db.main import get_session
 
@@ -64,7 +64,7 @@ async def create_book(
 
 
 @book_router.get(
-    "/{book_uid}", response_model=Book | dict,
+    "/{book_uid}", response_model=BookDetailModel,
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(role_checker)]
 )

@@ -5,7 +5,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import HTTPConnection
 from fastapi import HTTPException, status, Depends
 
-from auth.models import User
+from db.models import User
 from auth.services import UserService
 from auth.utils import decode_token
 from db.main import get_session

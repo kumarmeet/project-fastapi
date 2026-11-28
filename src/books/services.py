@@ -3,8 +3,7 @@ from uuid import UUID
 from sqlmodel import select, desc
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from auth.models import User
-from books.models import Book
+from db.models import Book
 from books.schemas import BookCreateModel, BookUpdateModel
 
 
@@ -29,7 +28,9 @@ class BookService:
     async def get_book(self, book_uid: UUID, session: AsyncSession):
         statement = select(Book).where(Book.uid == book_uid)
         result = await session.exec(statement)
-        return result.first()
+        book = result.first()
+
+        return book
 
     async def create_book(self, user_uid: UUID, book_data: BookCreateModel, session: AsyncSession):
         book_dict = book_data.model_dump()

@@ -1,7 +1,10 @@
 from datetime import datetime, date
+from typing import List
 from uuid import UUID
 
 from pydantic import BaseModel
+
+from reviews.schemas import Review
 
 
 class Book(BaseModel):
@@ -15,6 +18,10 @@ class Book(BaseModel):
     rating: float
     created_at: datetime
     updated_at: datetime
+
+
+class BookDetailModel(Book):
+    reviews: List[Review]
 
 
 class BookCreateModel(BaseModel):

@@ -5,8 +5,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from books.models import Book
-from auth.models import User
+from db.models import Book
+from db.models import User
 
 from alembic import context
 from sqlmodel import SQLModel

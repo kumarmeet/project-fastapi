@@ -4,7 +4,7 @@ from fastapi import APIRouter, status, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
 from auth.dependencies import RefreshTokenBearer, AccessTokenBearer, get_current_users, RoleChecker
-from auth.schemas import UserCreateModel, User, UserLogin
+from auth.schemas import UserCreateModel, User, UserLogin, UserBookModel
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -61,7 +61,7 @@ async def get_new_access_token(token_details: dict = Depends(RefreshTokenBearer(
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid or expired token")
 
 
-@auth_router.get("/me", status_code=status.HTTP_200_OK, response_model=User)
+@auth_router.get("/me", status_code=status.HTTP_200_OK, response_model=UserBookModel)
 async def get_user(user: dict = Depends(get_current_users), _: bool = Depends(role_checker)):
     return user
 
