@@ -43,5 +43,5 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
-app.include_router(book_router, prefix=f"/api/{Config.VERSION}/books", tags=["books"])
 app.include_router(auth_router, prefix=f"/api/{Config.VERSION}/auth", tags=["auth"])
+app.include_router(book_router, prefix=f"/api/{Config.VERSION}/books", tags=["books"])

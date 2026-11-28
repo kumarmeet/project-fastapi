@@ -1,18 +1,18 @@
-from datetime import timedelta
+from datetime import datetime
 
 from fastapi import APIRouter, status, Depends, HTTPException
-from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
+from auth.dependencies import RefreshTokenBearer, AccessTokenBearer
 from auth.schemas import UserCreateModel, User, UserLogin
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from auth.services import UserService
 from auth.utils import create_access_token, verify_password, get_token
-from config import Config
 
 from db.main import get_session
+from db.redis import add_jti_to_block
 
 
 auth_router = APIRouter()
@@ -47,3 +47,25 @@ async def login_user(login_data: UserLogin, session: AsyncSession = Depends(get_
             return get_token(email, is_user_exists, True)
 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
+
+
+@auth_router.post("/refresh-token", status_code=status.HTTP_200_OK)
+async def get_new_access_token(token_details: dict = Depends(RefreshTokenBearer())):
+    expiry_timestamp = token_details["exp"]
+
+    if datetime.fromtimestamp(expiry_timestamp) > datetime.now():
+        new_access_token = create_access_token(data=token_details["user"])
+        return JSONResponse(content={"access_token": new_access_token}, status_code=status.HTTP_200_OK)
+
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid or expired token")
+
+
+@auth_router.post("/logout", status_code=status.HTTP_200_OK)
+async def revoke_token(token_details: dict = Depends(AccessTokenBearer())):
+    jti = token_details["jti"]
+
+    await add_jti_to_block(jti)
+    return JSONResponse(
+        content={"message": "logged out successfully"},
+        status_code=status.HTTP_200_OK
+    )

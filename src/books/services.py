@@ -11,7 +11,7 @@ class BookService:
 
     async def get_all_books(self, session: AsyncSession):
         statement = select(Book).order_by(desc(Book.created_at))
-        result = session.exec(statement)
+        result = await session.exec(statement)
         return result.all()
 
     async def get_book(self, book_uid: UUID, session: AsyncSession):
