@@ -8,6 +8,7 @@ from auth.dependencies import AccessTokenBearer, RoleChecker
 from books.schemas import BookCreateModel, BookUpdateModel, Book, BookDetailModel
 from books.services import BookService
 from db.main import get_session
+from errors import BookNotFound
 
 book_router = APIRouter()
 book_service = BookService()
@@ -77,7 +78,7 @@ async def get_book(
     if book:
         return book
 
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Book not found with id: {book_uid}")
+    raise BookNotFound()
 
 
 @book_router.patch(
@@ -96,7 +97,7 @@ async def update_book(
     if updated_book:
         return updated_book
 
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Book not found with id: {book_uid}")
+    raise BookNotFound()
 
 
 @book_router.delete(
@@ -113,7 +114,7 @@ async def delete_book(
     if book:
         return book
 
-    raise HTTPException(status_code=status.HTTP_204_NO_CONTENT, detail=f"Book not found with id: {book_uid}")
+    raise BookNotFound()
 
 
 # @app.get("/get-headers", status_code=http.HTTPStatus.OK)

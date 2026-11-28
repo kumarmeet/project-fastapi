@@ -13,6 +13,7 @@ from auth.utils import create_access_token, verify_password, get_token
 
 from db.main import get_session
 from db.redis import add_jti_to_block
+from errors import InvalidToken, UserNotFound, UserAlreadyExists
 
 
 auth_router = APIRouter()
@@ -27,7 +28,7 @@ async def create_user_account(user_data: UserCreateModel, session: AsyncSession 
     is_user_exists = await user_service.get_user_exists(email, session)
 
     if is_user_exists:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="User already exists")
+        raise UserAlreadyExists()
 
     new_user = await user_service.create_user(user_data, session)
 
@@ -47,7 +48,7 @@ async def login_user(login_data: UserLogin, session: AsyncSession = Depends(get_
         if password_valid:
             return get_token(email, is_user_exists, True)
 
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
+    raise UserNotFound()
 
 
 @auth_router.post("/refresh-token", status_code=status.HTTP_200_OK)
@@ -58,7 +59,7 @@ async def get_new_access_token(token_details: dict = Depends(RefreshTokenBearer(
         new_access_token = create_access_token(data=token_details["user"])
         return JSONResponse(content={"access_token": new_access_token}, status_code=status.HTTP_200_OK)
 
-    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid or expired token")
+    raise InvalidToken()
 
 
 @auth_router.get("/me", status_code=status.HTTP_200_OK, response_model=UserBookModel)

@@ -7,6 +7,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from db.models import Reviews
 from auth.services import UserService
 from books.services import BookService
+from errors import BookNotFound
 from reviews.schemas import ReviewCreateModel
 
 
@@ -20,7 +21,7 @@ class ReviewService:
             book = await book_service.get_book(book_uid, session)
 
             if not book:
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+                raise BookNotFound()
 
             review_dict = review_data.model_dump()
             new_review = Reviews(**review_dict)

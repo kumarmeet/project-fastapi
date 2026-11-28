@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from auth.routes import auth_router
@@ -9,6 +9,8 @@ from config import Config
 from db.main import init_db
 from db.redis import token_blocklist
 from reviews.routes import review_router
+
+from errors import register_error_handlers
 
 
 @asynccontextmanager
@@ -36,6 +38,8 @@ app = FastAPI(
     version=Config.VERSION,
     lifespan=lifespan,
 )
+
+register_error_handlers(app)
 
 
 ## handling error and return as json

@@ -5,6 +5,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import HTTPConnection
 from fastapi import HTTPException, status, Depends
 
+from errors import InvalidToken, RevokedToken, InsufficientPermission, RefreshTokenRequired
+
 from db.models import User
 from auth.services import UserService
 from auth.utils import decode_token
@@ -28,16 +30,10 @@ class TokenBearer(HTTPBearer):
         token_data = decode_token(token)
 
         if not self.token_valid(token):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="invalid or expired token")
+            raise InvalidToken()
 
         if await token_in_blocklist(token_data["jti"]):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail={
-                    "error": "this token is invalid or has been revoked",
-                    "resolution": "please get new token"
-                },
-            )
+            raise RevokedToken()
 
         self.verify_token_data(token_data)
 
@@ -54,13 +50,13 @@ class TokenBearer(HTTPBearer):
 class AccessTokenBearer(TokenBearer):
     def verify_token_data(self, token_data: dict) -> None:
         if token_data and token_data["refresh"]:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="invalid access token")
+            raise InvalidToken()
 
 
 class RefreshTokenBearer(TokenBearer):
     def verify_token_data(self, token_data: dict) -> None:
         if token_data and not token_data["refresh"]:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="invalid refresh token")
+            raise RefreshTokenRequired()
 
 
 async def get_current_users(
@@ -81,8 +77,4 @@ class RoleChecker:
     async def __call__(self, current_user: User = Depends(get_current_users)) -> Any:
         if current_user.role in self.allowed_roles:
             return True
-
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="you are not allowed to perform this action"
-        )
+        raise InsufficientPermission()

@@ -26,7 +26,7 @@ SessionLocal = async_sessionmaker(
 
 # Initialize database
 async def init_db():
-    from books.models import Book
+    # from books.models import Book
 
     async with async_engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)

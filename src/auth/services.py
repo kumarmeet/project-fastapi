@@ -1,6 +1,7 @@
 from sqlmodel import select
-
+from fastapi import HTTPException, status
 from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from db.models import User
 from auth.schemas import UserCreateModel
@@ -24,7 +25,6 @@ class UserService:
         username = email.split("@")[0]
         return username
 
-
     async def create_user(self, user_data: UserCreateModel, session: AsyncSession):
         user_dict = user_data.model_dump()
         new_user = User(**user_dict)
@@ -33,8 +33,14 @@ class UserService:
         new_user.username = self.extract_user_name(user_data.email)
         new_user.role = "user"
 
-        session.add(new_user)
-        await session.flush()  # Sends INSERT to DB, keeps transaction open
-        await session.refresh(new_user)  # Refreshes generated attributes (uid, created_at)
-
-        return new_user
+        try:
+            session.add(new_user)
+            await session.flush()
+            await session.refresh(new_user)
+            return new_user
+        except IntegrityError as err:
+            await session.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"User with email '{user_data.email}' already exists.",
+            )
