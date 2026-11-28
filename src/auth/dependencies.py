@@ -1,11 +1,17 @@
-from abc import ABC
+from typing import List, Any
 
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import HTTPConnection
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, Depends
 
+from auth.models import User
+from auth.services import UserService
 from auth.utils import decode_token
+from db.main import get_session
 from db.redis import token_in_blocklist
+
+user_service = UserService()
 
 
 class TokenBearer(HTTPBearer):
@@ -55,3 +61,28 @@ class RefreshTokenBearer(TokenBearer):
     def verify_token_data(self, token_data: dict) -> None:
         if token_data and not token_data["refresh"]:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="invalid refresh token")
+
+
+async def get_current_users(
+    token_details: dict = Depends(AccessTokenBearer()),
+    session: AsyncSession = Depends(get_session),
+):
+    user_email = token_details["user"]["email"]
+
+    user = await user_service.get_user_by_email(user_email, session)
+    return user
+
+
+class RoleChecker:
+    def __init__(self, roles: List[str]) -> None:
+        self.allowed_roles = roles
+
+
+    async def __call__(self, current_user: User = Depends(get_current_users)) -> Any:
+        if current_user.role in self.allowed_roles:
+            return True
+
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="you are not allowed to perform this action"
+        )

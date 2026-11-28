@@ -7,15 +7,23 @@ from auth.routes import auth_router
 from books.routes import book_router
 from config import Config
 from db.main import init_db
+from db.redis import token_blocklist
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     print(f"{"*" * 10} Application starting.... {"*" * 10}")
-    await init_db()
+    ## using alembic migration so we don't need this, otherwise it will alter db using models of sqlmodel
+    # await init_db()
+
+    await token_blocklist.ping()
+    print("Redis connected successfully")
 
     yield
+
+    await token_blocklist.aclose()
+    print("Redis connection closed")
 
     # Shutdown
     print(f"{"*" * 10} Application shutting down... {"*" * 10} ")

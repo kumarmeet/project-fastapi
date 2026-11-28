@@ -1,7 +1,10 @@
 from datetime import datetime
+from typing import List
 from uuid import UUID
 
 from pydantic import BaseModel, Field, EmailStr
+
+from books.schemas import Book
 
 
 class User(BaseModel):
@@ -11,8 +14,10 @@ class User(BaseModel):
     first_name: str
     last_name: str
     is_verified: bool
+    role: str
     created_at: datetime
     updated_at: datetime
+    books: List[Book]
 
 
 class UserCreateModel(BaseModel):

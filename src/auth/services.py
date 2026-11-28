@@ -33,6 +33,7 @@ class UserService:
 
         new_user.password = generate_password(user_data.password)
         new_user.username = self.extract_user_name(user_data.email)
+        new_user.role = "user"
 
         session.add(new_user)
         await session.flush()  # Sends INSERT to DB, keeps transaction open

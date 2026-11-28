@@ -3,7 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, status, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
-from auth.dependencies import RefreshTokenBearer, AccessTokenBearer
+from auth.dependencies import RefreshTokenBearer, AccessTokenBearer, get_current_users, RoleChecker
 from auth.schemas import UserCreateModel, User, UserLogin
 
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -17,6 +17,7 @@ from db.redis import add_jti_to_block
 
 auth_router = APIRouter()
 user_service = UserService()
+role_checker = RoleChecker(["admin", "user"])
 
 
 @auth_router.post("/signup", response_model=User, status_code=status.HTTP_201_CREATED)
@@ -58,6 +59,11 @@ async def get_new_access_token(token_details: dict = Depends(RefreshTokenBearer(
         return JSONResponse(content={"access_token": new_access_token}, status_code=status.HTTP_200_OK)
 
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid or expired token")
+
+
+@auth_router.get("/me", status_code=status.HTTP_200_OK, response_model=User)
+async def get_user(user: dict = Depends(get_current_users), _: bool = Depends(role_checker)):
+    return user
 
 
 @auth_router.post("/logout", status_code=status.HTTP_200_OK)

@@ -55,14 +55,16 @@ def get_token(email: str, user: dict, is_login_path: bool = False):
         create_access_token(
             data={
                 "email": email,
-                "user_uid": str(user.uid),
+                "uid": str(user.uid),
+                "role": str(user.role)
             }
         ),
-        
+
         create_access_token(
             data={
                 "email": email,
-                "user_uid": str(user.uid),
+                "uid": str(user.uid),
+                "role": str(user.role)
             },
             expires_delta=timedelta(days=int(Config.REFRESH_EXPIRY_DAYS)),
             refresh=True
